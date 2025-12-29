@@ -1,0 +1,73 @@
+from typing import List
+
+from fastapi import APIRouter, HTTPException, status
+from app.schemas import Item, ItemCreate, ItemUpdate
+from app.storage import storage
+
+router = APIRouter(
+    prefix="/items",
+    tags=["Items"]
+)
+
+
+@router.get(
+    "/",
+    response_model=List[Item],
+    summary="Get list of items"
+)
+def list_items():
+    return storage.list_items()
+
+
+@router.get(
+    "/{item_id}",
+    response_model=Item,
+    summary="Get item by id"
+)
+def get_item(item_id: int):
+    item = storage.get_item(item_id)
+    if not item:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Item not found"
+        )
+    return item
+
+
+@router.post(
+    "/",
+    response_model=Item,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create item"
+)
+def create_item(data: ItemCreate):
+    return storage.create_item(data)
+
+
+@router.put(
+    "/{item_id}",
+    response_model=Item,
+    summary="Update item"
+)
+def update_item(item_id: int, data: ItemUpdate):
+    item = storage.update_item(item_id, data)
+    if not item:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Item not found"
+        )
+    return item
+
+
+@router.delete(
+    "/{item_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Delete item"
+)
+def delete_item(item_id: int):
+    deleted = storage.delete_item(item_id)
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Item not found"
+        )
