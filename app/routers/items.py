@@ -1,6 +1,6 @@
-from typing import List
+from typing import List, Optional
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, status, Query
 from app.schemas import Item, ItemCreate, ItemUpdate
 from app.storage import storage
 
@@ -15,8 +15,30 @@ router = APIRouter(
     response_model=List[Item],
     summary="Get list of items"
 )
-def list_items():
-    return storage.list_items()
+def list_items(
+    limit: Optional[int] = Query(
+        None, gt=0, description="Limit number of items"
+    ),
+    offset: Optional[int] = Query(
+        None, ge=0, description="Number of items to skip"
+    ),
+    is_active: Optional[bool] = Query(
+        None, description="Filter by active status"
+    ),
+):
+    items = storage.list_items()
+
+    if is_active is not None:
+        items = [item for item in items if item.is_active == is_active]
+
+    if offset:
+        items = items[offset:]
+
+    if limit:
+        items = items[:limit]
+
+    return items
+
 
 
 @router.get(
