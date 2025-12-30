@@ -13,7 +13,8 @@ router = APIRouter(
 @router.get(
     "/",
     response_model=List[Item],
-    summary="Get list of items"
+    summary="Get list of items",
+    description="Returns a list of items with optional filtering and pagination"
 )
 def list_items(
     limit: Optional[int] = Query(
@@ -44,7 +45,8 @@ def list_items(
 @router.get(
     "/{item_id}",
     response_model=Item,
-    summary="Get item by id"
+    summary="Get item by id",
+    description="Returns a single item by its ID"
 )
 def get_item(item_id: int):
     item = storage.get_item(item_id)
@@ -60,7 +62,8 @@ def get_item(item_id: int):
     "/",
     response_model=Item,
     status_code=status.HTTP_201_CREATED,
-    summary="Create item"
+    summary="Create item",
+    description= "Creates a new item"
 )
 def create_item(data: ItemCreate):
     return storage.create_item(data)
@@ -69,7 +72,8 @@ def create_item(data: ItemCreate):
 @router.put(
     "/{item_id}",
     response_model=Item,
-    summary="Update item"
+    summary="Update item",
+    description="Updates an existing item by its ID"
 )
 def update_item(item_id: int, data: ItemUpdate):
     item = storage.update_item(item_id, data)
@@ -84,7 +88,8 @@ def update_item(item_id: int, data: ItemUpdate):
 @router.delete(
     "/{item_id}",
     status_code=status.HTTP_204_NO_CONTENT,
-    summary="Delete item"
+    summary="Delete item",
+    description="Deletes an item by its ID"
 )
 def delete_item(item_id: int):
     deleted = storage.delete_item(item_id)
