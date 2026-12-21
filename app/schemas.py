@@ -1,12 +1,17 @@
-from typing import Optional
-from pydantic import BaseModel, Field
+from typing import Annotated
+
+from pydantic import BaseModel, Field, StringConstraints, model_validator
+
+
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+Price = Annotated[float, Field(gt=0, allow_inf_nan=False)]
 
 
 class ItemBase(BaseModel):
-    name: str = Field(..., example="Laptop")
-    description: Optional[str] = Field(None, example="Work laptop")
-    price: float = Field(..., gt=0, example=999.99)
-    is_active: bool = Field(default=True)
+    name: Name
+    description: str | None = None
+    price: Price
+    is_active: bool = True
 
 
 class ItemCreate(ItemBase):
@@ -14,10 +19,17 @@ class ItemCreate(ItemBase):
 
 
 class ItemUpdate(BaseModel):
-    name: Optional[str] = Field(None, example="Updated name")
-    description: Optional[str] = Field(None, example="Updated description")
-    price: Optional[float] = Field(None, gt=0, example=1099.99)
-    is_active: Optional[bool] = None
+    name: Name | None = None
+    description: str | None = None
+    price: Price | None = None
+    is_active: bool | None = None
+
+    @model_validator(mode="after")
+    def check_required_values(self):
+        for field in ("name", "price", "is_active"):
+            if field in self.model_fields_set and getattr(self, field) is None:
+                raise ValueError(f"{field} cannot be null")
+        return self
 
 
 class Item(ItemBase):

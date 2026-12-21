@@ -28,7 +28,7 @@ class ItemStorage:
             return None
 
         update_data = data.model_dump(exclude_unset=True)
-        updated_item = item.model_copy(update=update_data)
+        updated_item = Item.model_validate({**item.model_dump(), **update_data})
         self._items[item_id] = updated_item
         return updated_item
 
