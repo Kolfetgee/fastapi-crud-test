@@ -1,73 +1,23 @@
-# FastAPI CRUD Test
+# FastAPI CRUD · inventory items
 
-Simple CRUD API built with FastAPI and Pydantic.
+An in-memory API for practicing validation and partial updates. Use one worker.
+Restarting the process clears all items. There is no authentication or persistent storage.
 
-## Features
-- Create, read, update and delete items
-- In-memory data storage
-- Request validation with Pydantic
-- Automatic API documentation (Swagger)
+## Local run
 
-## Requirements
-- Python 3.10+
-- pip
+From the repository root, activate a Python 3.11+ virtual environment and run
 
-## Installation
-
-Clone the repository:
-
-```bash 
-git clone https://github.com/Kolfetgee/fastapi-crud-test.git
+```bash
+python -m pip install -r requirements-dev.txt
+python -m unittest discover -s tests -v
+python -m uvicorn app.main:app
 ```
 
-```bash 
-cd fastapi-crud-test
-```
+Open [Swagger UI](http://127.0.0.1:8000/docs). The Dockerfile uses the smaller runtime dependency list.
 
-## Create virtual environment:
-```bash 
-python -m venv .venv
-```
+## Try a rejected update
 
-## Activate virtual environment:
-# Windows:
-```bash 
-.venv\Scripts\activate
-```
-
-# Linux / macOS:
-```bash 
-source .venv/bin/activate
-```
-
-## Install dependencies:
-```bash 
-pip install -r requirements.txt
-```
-
-## Run application
-```bash 
-uvicorn app.main:app --reload
-```
-## Application will be available at:
-
-- http://127.0.0.1:8000
-
-- Swagger UI: http://127.0.0.1:8000/docs
-
-## API Endpoints
-
-GET /items — get list of items
-
-GET /items/{id} — get item by id
-
-POST /items — create new item
-
-PUT /items/{id} — update item
-
-DELETE /items/{id} — delete item
-
-
-## Notes
-
-Data is stored in memory and will be lost after server restart.
+1. Send `POST /items/` with `{"name":"Meter","price":12}`. Expect 201 and a generated ID.
+2. Send `PUT /items/{id}` with `{"price":null}`. Expect 422. Read the item with GET and verify its original price.
+3. Send `{"is_active":false,"description":null}` to the same PUT route. Omitted fields keep their values. Only the description can be cleared.
+4. Check `GET /items/?is_active=false&offset=0&limit=10`, then `DELETE /items/{id}`. Expect 204 followed by 404 on GET.
